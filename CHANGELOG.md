@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+- The header is now the window title bar, in the accent colour, with matching window buttons
+- Menu bar removed; About is in the header, and Ctrl+R / Ctrl+Shift+I / F12 still work
+- Taskbar and window name show "MyApp Test" instead of "Electron"
+- Installed builds use the app icon in the taskbar and window
+
 ## 1.1.0 (test build)
 - New branded header with logo and a TEST BUILD badge
 - Colour theme set in one place (styles.css, `:root`)

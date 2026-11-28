@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   installUpdate: () => ipcRenderer.invoke('updates:install'),
   openExternal: url => ipcRenderer.invoke('shell:open-external', url),
   openLogFolder: () => ipcRenderer.invoke('app:open-log'),
+  showAbout: () => ipcRenderer.invoke('app:about'),
   onUpdateStatus: callback => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('update-status', listener);

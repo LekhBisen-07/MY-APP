@@ -3,6 +3,10 @@ const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 
+const APP_NAME = 'MyApp Test';
+const ACCENT = '#4f46e5';
+const TITLE_BAR_HEIGHT = 64;
+
 let win = null;
 
 // Only one copy of the app runs at a time. Opening it again focuses the existing window.
@@ -66,6 +70,8 @@ function saveWindowState() {
 
 function createWindow() {
   const state = loadWindowState();
+  const isWindows = process.platform === 'win32';
+
   win = new BrowserWindow({
     x: state.x,
     y: state.y,
@@ -73,9 +79,18 @@ function createWindow() {
     height: state.height,
     minWidth: 720,
     minHeight: 520,
-    title: app.getName(),
+    title: APP_NAME,
     backgroundColor: '#f4f6fb',
     show: false,
+    // In development the window needs the icon explicitly. Installed builds use the .exe icon.
+    icon: app.isPackaged ? undefined : path.join(__dirname, 'build', 'icon.ico'),
+    // Windows: the app header becomes the title bar. Native min/max/close buttons match the accent colour.
+    ...(isWindows
+      ? {
+          titleBarStyle: 'hidden',
+          titleBarOverlay: { color: ACCENT, symbolColor: '#ffffff', height: TITLE_BAR_HEIGHT }
+        }
+      : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -99,6 +114,18 @@ function createWindow() {
     if (url !== win.webContents.getURL()) {
       event.preventDefault();
       openExternal(url);
+    }
+  });
+
+  // Keyboard shortcuts that used to live in the menu bar.
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    const key = input.key.toLowerCase();
+    if (key === 'f12' || (input.control && input.shift && key === 'i')) {
+      win.webContents.toggleDevTools();
+    }
+    if (input.control && key === 'r') {
+      win.webContents.reload();
     }
   });
 
@@ -130,41 +157,6 @@ function showAbout() {
   });
 }
 
-function buildMenu() {
-  const template = [
-    {
-      label: 'File',
-      submenu: [
-        { label: 'Check for Updates', click: () => checkForUpdates() },
-        { type: 'separator' },
-        { role: 'quit' }
-      ]
-    },
-    {
-      label: 'View',
-      submenu: [
-        { role: 'reload' },
-        { role: 'toggleDevTools' },
-        { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
-        { type: 'separator' },
-        { role: 'togglefullscreen' }
-      ]
-    },
-    {
-      label: 'Help',
-      submenu: [
-        { label: 'Open Log Folder', click: () => shell.showItemInFolder(logFile()) },
-        { type: 'separator' },
-        { label: 'About', click: showAbout }
-      ]
-    }
-  ];
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
-}
-
 function registerUpdateEvents() {
   autoUpdater.on('checking-for-update', () => sendStatus('checking'));
   autoUpdater.on('update-available', info => sendStatus('available', { version: info.version }));
@@ -192,6 +184,10 @@ function registerIpc() {
     shell.showItemInFolder(logFile());
     return true;
   });
+  ipcMain.handle('app:about', () => {
+    showAbout();
+    return true;
+  });
   ipcMain.handle('updates:check', () => checkForUpdates());
   ipcMain.handle('updates:install', () => {
     if (!app.isPackaged) return false;
@@ -203,7 +199,11 @@ function registerIpc() {
 }
 
 function start() {
+  app.setName(APP_NAME);
   app.setAppUserModelId('com.lekh.myapp.test');
+
+  // The custom header replaces the menu bar, so remove the default one.
+  Menu.setApplicationMenu(null);
 
   app.on('second-instance', () => {
     if (win) {
@@ -226,7 +226,6 @@ function start() {
 
   app.whenReady().then(() => {
     log('info', `Started ${app.getName()} ${app.getVersion()} (packaged: ${app.isPackaged})`);
-    buildMenu();
     createWindow();
     if (app.isPackaged) {
       setTimeout(() => checkForUpdates(), 4000);

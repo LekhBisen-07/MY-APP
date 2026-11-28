@@ -202,3 +202,29 @@ progress {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+/* ---- v1.2: header doubles as the window title bar ---- */
+.topbar {
+  height: 64px;
+  padding: 0 150px 0 20px;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.topbar button,
+.topbar select,
+.topbar label {
+  -webkit-app-region: no-drag;
+}
+.controls { display: flex; align-items: center; gap: 8px; }
+.hbtn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.hbtn:hover { background: rgba(255, 255, 255, 0.25); }

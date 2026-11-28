@@ -18,6 +18,7 @@
     check: $('check'),
     install: $('install'),
     openLog: $('open-log'),
+    about: $('about'),
     year: $('year'),
     iName: $('i-name'),
     iVersion: $('i-version'),
@@ -103,6 +104,7 @@
 
   els.install.addEventListener('click', () => window.api.installUpdate());
   els.openLog.addEventListener('click', () => window.api.openLogFolder());
+  els.about.addEventListener('click', () => window.api.showAbout());
 
   document.querySelectorAll('[data-external]').forEach(link => {
     link.addEventListener('click', event => {
