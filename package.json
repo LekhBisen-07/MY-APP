@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_USERNAME/YOUR_REPO.git"
+    "url": "https://github.com/LekhBisen-07/MY-APP.git"
   },
   "scripts": {
     "start": "electron .",
@@ -37,8 +37,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "YOUR_USERNAME",
-        "repo": "YOUR_REPO"
+        "owner": "LekhBisen-07",
+        "repo": "MY-APP"
       }
     ],
     "win": {
