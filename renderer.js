@@ -80,6 +80,9 @@
 
     const { text, tone, pill } = handler(data || {});
     els.status.textContent = text;
+    els.status.classList.remove('pop');
+    void els.status.offsetWidth; // restart the animation
+    els.status.classList.add('pop');
     els.pill.textContent = pill;
     els.pill.dataset.tone = tone;
 

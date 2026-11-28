@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+- New teal colour scheme across the header, buttons, and title bar
+- Animations: cards fade in, status text pulses on change, the progress bar shimmers while downloading, the logo gently floats
+- Animations turn off automatically if Windows "reduce motion" is on
+
 ## 1.2.0
 - The header is now the window title bar, in the accent colour, with matching window buttons
 - Menu bar removed; About is in the header, and Ctrl+R / Ctrl+Shift+I / F12 still work

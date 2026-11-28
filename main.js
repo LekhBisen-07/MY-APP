@@ -4,7 +4,7 @@ const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 
 const APP_NAME = 'MyApp Test';
-const ACCENT = '#4f46e5';
+const ACCENT = '#0d9488';
 const TITLE_BAR_HEIGHT = 64;
 
 let win = null;

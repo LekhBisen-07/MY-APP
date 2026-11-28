@@ -1,7 +1,7 @@
 /* ---- Brand colours: change these to restyle the whole app ---- */
 :root {
-  --accent: #4f46e5;
-  --accent-2: #0ea5e9;
+  --accent: #0d9488;
+  --accent-2: #06b6d4;
   --bg: #f4f6fb;
   --card: #ffffff;
   --text: #0f172a;
@@ -228,3 +228,68 @@ progress {
   cursor: pointer;
 }
 .hbtn:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* ---- v1.2.1: colour refresh and animations ---- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
+  50%      { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+}
+
+.card {
+  animation: fadeUp 0.5s ease both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.15s; }
+.card:nth-child(3) { animation-delay: 0.25s; }
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+.logo { animation: floaty 3.5s ease-in-out infinite; }
+
+.pop { animation: popIn 0.35s ease both; }
+
+.btn {
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15); }
+.btn.success { animation: glow 2s ease-in-out infinite; }
+
+.hbtn { transition: background 0.2s ease, transform 0.15s ease; }
+.hbtn:hover { transform: translateY(-1px); }
+
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 999px;
+}
+progress::-webkit-progress-bar {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
