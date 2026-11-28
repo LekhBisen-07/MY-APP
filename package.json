@@ -1,7 +1,7 @@
 {
   "name": "myapp-test",
-  "version": "1.2.1",
-  "description": "MyApp Test build - Electron app with GitHub auto update",
+  "version": "2.3.0",
+  "description": "MyApp Test - desktop app with auto update and live data dashboard",
   "main": "main.js",
   "author": "Lekh",
   "license": "MIT",

@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src http: https:; connect-src 'self' http: https:">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MyApp Test</title>
   <link rel="stylesheet" href="styles.css">
@@ -30,7 +30,12 @@
     </div>
   </header>
 
-  <main class="content">
+  <nav class="tabs">
+    <button class="tab active" data-tab="status">Status</button>
+    <button class="tab" data-tab="data">Data</button>
+  </nav>
+
+  <main class="content" id="tab-status">
     <section class="card">
       <div class="card-head">
         <h2>Software update</h2>
@@ -67,6 +72,23 @@
       </ul>
       <div class="actions">
         <button class="btn ghost" id="open-log">Open log folder</button>
+      </div>
+    </section>
+  </main>
+
+  <main class="content" id="tab-data" hidden>
+    <section class="card wide">
+      <div class="card-head">
+        <h2>Data</h2>
+        <span class="pill" id="server-pill" data-tone="neutral">Checking...</span>
+      </div>
+      <p class="muted" id="server-note"></p>
+      <iframe id="data-frame" class="data-frame" title="Data dashboard" hidden></iframe>
+      <div class="offline-box" id="offline-box" hidden>
+        <p>You are offline. The data will be available again when the connection to the server returns.</p>
+        <div class="actions">
+          <button class="btn primary" id="retry">Retry</button>
+        </div>
       </div>
     </section>
   </main>

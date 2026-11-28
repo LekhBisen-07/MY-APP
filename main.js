@@ -55,7 +55,7 @@ function loadWindowState() {
   try {
     return JSON.parse(fs.readFileSync(userFile('window-state.json'), 'utf8'));
   } catch (_) {
-    return { width: 1000, height: 680 };
+    return { width: 1100, height: 720 };
   }
 }
 
@@ -77,14 +77,12 @@ function createWindow() {
     y: state.y,
     width: state.width,
     height: state.height,
-    minWidth: 720,
+    minWidth: 760,
     minHeight: 520,
     title: APP_NAME,
     backgroundColor: '#f4f6fb',
     show: false,
-    // In development the window needs the icon explicitly. Installed builds use the .exe icon.
     icon: app.isPackaged ? undefined : path.join(__dirname, 'build', 'icon.ico'),
-    // Windows: the app header becomes the title bar. Native min/max/close buttons match the accent colour.
     ...(isWindows
       ? {
           titleBarStyle: 'hidden',
@@ -105,7 +103,6 @@ function createWindow() {
     win = null;
   });
 
-  // Links that try to open a new window go to the system browser instead.
   win.webContents.setWindowOpenHandler(({ url }) => {
     openExternal(url);
     return { action: 'deny' };
@@ -117,7 +114,6 @@ function createWindow() {
     }
   });
 
-  // Keyboard shortcuts that used to live in the menu bar.
   win.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return;
     const key = input.key.toLowerCase();
@@ -201,8 +197,6 @@ function registerIpc() {
 function start() {
   app.setName(APP_NAME);
   app.setAppUserModelId('com.lekh.myapp.test');
-
-  // The custom header replaces the menu bar, so remove the default one.
   Menu.setApplicationMenu(null);
 
   app.on('second-instance', () => {

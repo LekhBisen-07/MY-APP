@@ -1,7 +1,9 @@
 (() => {
-  // ---- Brand settings (edit these) ----
+  // ---- Brand settings (edit these before building) ----
   const BRAND = {
     testBuild: true,
+    // Address of the data server. For remote users, use the tunnel address (https://...).
+    serverUrl: 'http://localhost:8080',
     repoUrl: 'https://github.com/LekhBisen-07/MY-APP',
     releasesUrl: 'https://github.com/LekhBisen-07/MY-APP/releases'
   };
@@ -24,10 +26,14 @@
     iVersion: $('i-version'),
     iPlatform: $('i-platform'),
     iElectron: $('i-electron'),
-    iMode: $('i-mode')
+    iMode: $('i-mode'),
+    serverPill: $('server-pill'),
+    serverNote: $('server-note'),
+    frame: $('data-frame'),
+    offlineBox: $('offline-box'),
+    retry: $('retry')
   };
 
-  // localStorage can be blocked in some contexts, so wrap it.
   const store = {
     get(key, fallback) {
       try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; }
@@ -36,6 +42,11 @@
       try { localStorage.setItem(key, value); } catch (_) {}
     }
   };
+
+  function cleanError(err) {
+    return String(err && err.message ? err.message : err)
+      .replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  }
 
   // ---- Theme ----
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -47,12 +58,10 @@
 
   els.theme.value = store.get('theme', 'system');
   applyTheme(els.theme.value);
-
   els.theme.addEventListener('change', () => {
     store.set('theme', els.theme.value);
     applyTheme(els.theme.value);
   });
-
   systemDark.addEventListener('change', () => {
     if (els.theme.value === 'system') applyTheme('system');
   });
@@ -81,7 +90,7 @@
     const { text, tone, pill } = handler(data || {});
     els.status.textContent = text;
     els.status.classList.remove('pop');
-    void els.status.offsetWidth; // restart the animation
+    void els.status.offsetWidth;
     els.status.classList.add('pop');
     els.pill.textContent = pill;
     els.pill.dataset.tone = tone;
@@ -90,21 +99,18 @@
     els.check.disabled = busy;
     els.install.hidden = status !== 'downloaded';
     els.progress.hidden = status !== 'progress' && status !== 'downloaded';
-
     if (status === 'progress') els.progress.value = data.percent;
     if (status === 'downloaded') els.progress.value = 100;
   }
 
-  // ---- Actions ----
   els.check.addEventListener('click', async () => {
     els.status.textContent = 'Starting update check...';
     try {
       await window.api.checkForUpdates();
     } catch (err) {
-      handleStatus({ status: 'error', data: { message: err.message } });
+      handleStatus({ status: 'error', data: { message: cleanError(err) } });
     }
   });
-
   els.install.addEventListener('click', () => window.api.installUpdate());
   els.openLog.addEventListener('click', () => window.api.openLogFolder());
   els.about.addEventListener('click', () => window.api.showAbout());
@@ -116,6 +122,47 @@
       window.api.openExternal(url);
     });
   });
+
+  // ---- Tabs ----
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+      const target = tab.dataset.tab;
+      $('tab-status').hidden = target !== 'status';
+      $('tab-data').hidden = target !== 'data';
+      if (target === 'data') checkServer();
+    });
+  });
+
+  // ---- Data: online / offline ----
+  let framed = false;
+
+  function setServer(ok) {
+    els.serverPill.textContent = ok ? 'Connected' : 'Offline';
+    els.serverPill.dataset.tone = ok ? 'ok' : 'error';
+    els.serverNote.textContent = ok
+      ? 'Connected to the data server.'
+      : `Can't reach the data server (${BRAND.serverUrl}). Check your internet connection.`;
+    els.offlineBox.hidden = ok;
+    els.frame.hidden = !ok;
+    if (ok && !framed) {
+      els.frame.src = BRAND.serverUrl + '/dashboard.html';
+      framed = true;
+    }
+  }
+
+  async function checkServer() {
+    let ok = false;
+    try {
+      const res = await fetch(BRAND.serverUrl + '/api/health', { cache: 'no-store' });
+      ok = res.ok;
+    } catch (_) {}
+    setServer(ok);
+  }
+
+  els.retry.addEventListener('click', checkServer);
+  setInterval(checkServer, 15000);
+  checkServer();
 
   // ---- App info ----
   async function loadInfo() {

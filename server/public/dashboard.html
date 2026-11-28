@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyApp Data</title>
+<style>
+:root { --accent:#0d9488; --accent2:#06b6d4; --bg:#f4f6fb; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --ok:#16a34a; --err:#dc2626; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin:0; height:100vh; display:flex; flex-direction:column; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); font-size:14px; }
+body.user .admin-only { display:none !important; }
+body.offline .write { opacity:.45; pointer-events:none; }
+header { display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }
+.brand { font-weight:700; font-size:18px; }
+.right { display:flex; align-items:center; gap:10px; font-size:13px; }
+.pill { padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.2); font-weight:600; }
+.pill.on::before { content:'● '; color:#4ade80; }
+.pill.off::before { content:'● '; color:#fca5a5; }
+.btn { font:inherit; font-size:13px; font-weight:600; padding:7px 12px; border-radius:8px; border:1px solid transparent; cursor:pointer; }
+.btn.primary { background:var(--accent); color:#fff; }
+.btn.ghost { background:#fff; color:var(--accent); border-color:var(--border); }
+.btn.danger { background:#fff; color:var(--err); border-color:var(--border); }
+.btn.small { padding:4px 8px; font-size:12px; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.login { max-width:360px; margin:60px auto; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; }
+.login h2 { margin:0 0 14px; }
+.field { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); margin-bottom:12px; }
+.input { font:inherit; font-size:14px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text); width:100%; }
+.layout { flex:1; display:grid; grid-template-columns:220px 1fr auto; min-height:0; }
+.side { background:var(--card); border-right:1px solid var(--border); padding:14px; overflow:auto; }
+.side-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.side h3 { margin:0; font-size:14px; }
+#tables { list-style:none; padding:0; margin:0 0 14px; }
+#tables li { padding:8px 10px; border-radius:8px; cursor:pointer; }
+#tables li:hover { background:rgba(13,148,136,.08); }
+#tables li.active { background:var(--accent); color:#fff; }
+.main { padding:16px; display:flex; flex-direction:column; min-width:0; min-height:0; }
+.toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+.toolbar h2 { margin:0; font-size:18px; }
+.toolbar div { display:flex; gap:8px; }
+.notice { padding:8px 12px; border-radius:8px; margin-bottom:10px; font-size:13px; }
+.notice.ok { background:rgba(22,163,74,.12); color:var(--ok); }
+.notice.err { background:rgba(220,38,38,.12); color:var(--err); }
+.grid-wrap { flex:1; overflow:auto; background:var(--card); border:1px solid var(--border); border-radius:12px; min-height:200px; }
+table { border-collapse:collapse; width:100%; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; font-size:13px; }
+th { position:sticky; top:0; background:var(--card); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+tbody tr:hover td { background:rgba(13,148,136,.06); }
+.x { margin-left:6px; border:none; background:none; color:var(--err); cursor:pointer; font-size:12px; }
+.muted { color:var(--muted); }
+.panel { width:320px; background:var(--card); border-left:1px solid var(--border); padding:16px; overflow:auto; }
+.panel h3 { margin:0 0 12px; }
+.btns { display:flex; gap:8px; margin-top:12px; }
+.err-text { color:var(--err); font-size:13px; min-height:1em; }
+dialog { border:1px solid var(--border); border-radius:14px; padding:20px; width:min(480px,92vw); background:var(--card); color:var(--text); }
+dialog::backdrop { background:rgba(0,0,0,.4); }
+dialog h3 { margin:0 0 12px; }
+.cols { display:grid; gap:8px; margin-bottom:8px; }
+.col-line { display:grid; grid-template-columns:1fr 170px; gap:8px; }
+.users { display:grid; gap:6px; margin-bottom:10px; }
+.user-line { display:flex; justify-content:space-between; align-items:center; }
+hr { border:none; border-top:1px solid var(--border); margin:12px 0; }
+</style>
+</head>
+<body class="user">
+<header>
+  <div class="brand">MyApp Data</div>
+  <div class="right">
+    <span class="pill" id="conn">Checking...</span>
+    <span id="who"></span>
+    <button class="btn ghost small" id="logout" hidden>Log out</button>
+  </div>
+</header>
+
+<section class="login" id="login" hidden>
+  <h2>Sign in</h2>
+  <form id="login-form">
+    <label class="field">Username<input class="input" id="l-user" autocomplete="username" required></label>
+    <label class="field">Password<input class="input" id="l-pass" type="password" autocomplete="current-password" required></label>
+    <p class="err-text" id="login-error"></p>
+    <button class="btn primary" type="submit" style="width:100%">Sign in</button>
+  </form>
+</section>
+
+<div id="app" class="layout" hidden>
+  <aside class="side">
+    <div class="side-head">
+      <h3>Tables</h3>
+      <button class="btn ghost small admin-only write" id="new-table">+ New</button>
+    </div>
+    <ul id="tables"></ul>
+    <button class="btn ghost small admin-only write" id="users-btn">Users</button>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <h2 id="title">Select a table</h2>
+      <div>
+        <button class="btn ghost admin-only write" id="add-col" hidden>+ Column</button>
+        <button class="btn primary write" id="add-row" hidden>+ Entry</button>
+      </div>
+    </div>
+    <div id="notice" class="notice" hidden></div>
+    <div class="grid-wrap"><table id="grid"></table></div>
+  </main>
+
+  <aside class="panel" id="panel" hidden>
+    <h3 id="panel-title">New entry</h3>
+    <form id="entry-form">
+      <div id="entry-fields"></div>
+      <p class="err-text" id="entry-error"></p>
+      <div class="btns">
+        <button type="submit" class="btn primary write" id="entry-save">Save</button>
+        <button type="button" class="btn ghost" id="entry-cancel">Cancel</button>
+      </div>
+    </form>
+  </aside>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dlg-title"></h3>
+  <div id="dlg-body"></div>
+  <p class="err-text" id="dlg-error"></p>
+  <div class="btns">
+    <button class="btn primary" id="dlg-ok">OK</button>
+    <button class="btn ghost" id="dlg-cancel">Close</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const SYSTEM = ['id', 'created_at', 'updated_at'];
+  const TYPES = [
+    ['text', 'Text'], ['integer', 'Whole number'], ['numeric', 'Decimal number'],
+    ['boolean', 'Yes / No'], ['date', 'Date'], ['timestamptz', 'Date and time']
+  ];
+
+  let token = localStorage.getItem('token') || '';
+  let me = null;
+  let current = null;
+  let columns = [];
+  let rows = [];
+  let editingId = null;
+
+  function el(tag, props = {}, children = []) {
+    const node = document.createElement(tag);
+    Object.assign(node, props);
+    children.forEach(child => node.append(child));
+    return node;
+  }
+
+  function notify(message, isError) {
+    const box = $('notice');
+    box.textContent = message;
+    box.className = 'notice ' + (isError ? 'err' : 'ok');
+    box.hidden = !message;
+    if (message && !isError) {
+      setTimeout(() => { if (box.textContent === message) box.hidden = true; }, 3000);
+    }
+  }
+
+  function setOnline(ok) {
+    const pill = $('conn');
+    pill.textContent = ok ? 'Connected to database' : 'Offline';
+    pill.className = 'pill ' + (ok ? 'on' : 'off');
+    document.body.classList.toggle('offline', !ok);
+  }
+
+  async function api(method, path, body) {
+    let res;
+    try {
+      res = await fetch(path, {
+        method,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+    } catch (_) {
+      setOnline(false);
+      throw new Error("Can't reach the server. You are offline.");
+    }
+    setOnline(true);
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && path !== '/api/login') {
+      signOut(true);
+      throw new Error(data.error || 'Please log in again.');
+    }
+    if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+    return data;
+  }
+
+  async function checkHealth() {
+    try {
+      const res = await fetch('/api/health', { cache: 'no-store' });
+      setOnline(res.ok);
+    } catch (_) {
+      setOnline(false);
+    }
+  }
+
+  window.addEventListener('unhandledrejection', event => {
+    notify(event.reason && event.reason.message ? event.reason.message : 'Something went wrong.', true);
+  });
+
+  // ---- Sign in / out ----
+  async function login(event) {
+    event.preventDefault();
+    $('login-error').textContent = '';
+    try {
+      const data = await api('POST', '/api/login', { username: $('l-user').value.trim(), password: $('l-pass').value });
+      token = data.token;
+      localStorage.setItem('token', token);
+      me = data;
+      await start();
+    } catch (err) {
+      $('login-error').textContent = err.message;
+    }
+  }
+
+  async function signOut(silent) {
+    if (token && !silent) {
+      try { await api('POST', '/api/logout'); } catch (_) {}
+    }
+    token = '';
+    me = null;
+    current = null;
+    localStorage.removeItem('token');
+    closePanel();
+    $('login').hidden = false;
+    $('app').hidden = true;
+    $('logout').hidden = true;
+    $('who').textContent = '';
+  }
+
+  async function start() {
+    $('login').hidden = true;
+    $('app').hidden = false;
+    $('logout').hidden = false;
+    document.body.classList.toggle('user', me.role !== 'admin');
+    $('who').textContent = `${me.username} (${me.role})`;
+    await loadTables();
+  }
+
+  // ---- Tables ----
+  async function loadTables() {
+    const names = await api('GET', '/api/tables');
+    const list = $('tables');
+    list.textContent = '';
+    names.forEach(name => list.append(el('li', {
+      textContent: name,
+      className: name === current ? 'active' : '',
+      onclick: () => openTable(name)
+    })));
+    if (!names.length) {
+      $('title').textContent = 'No tables yet';
+      $('add-row').hidden = true;
+      $('add-col').hidden = true;
+      $('grid').textContent = '';
+      return;
+    }
+    if (!current || !names.includes(current)) openTable(names[0]);
+  }
+
+  async function openTable(name) {
+    current = name;
+    closePanel();
+    $('title').textContent = name;
+    $('add-row').hidden = false;
+    $('add-col').hidden = false;
+    document.querySelectorAll('#tables li').forEach(li => li.classList.toggle('active', li.textContent === name));
+    await loadRows();
+  }
+
+  async function loadRows() {
+    const data = await api('GET', `/api/tables/${encodeURIComponent(current)}`);
+    columns = data.columns;
+    rows = data.rows;
+    renderGrid();
+  }
+
+  function display(value, type) {
+    if (value === null || value === undefined) return '—';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (type === 'date') return String(value).slice(0, 10);
+    if (type && type.startsWith('timestamp')) return new Date(value).toLocaleString();
+    return String(value);
+  }
+
+  function renderGrid() {
+    const grid = $('grid');
+    grid.textContent = '';
+    const head = el('tr');
+    columns.forEach(col => {
+      const th = el('th', { textContent: col.name });
+      if (!SYSTEM.includes(col.name) && me.role === 'admin') {
+        th.append(el('button', {
+          className: 'x write',
+          title: 'Delete column',
+          textContent: '✕',
+          onclick: () => removeColumn(col.name)
+        }));
+      }
+      head.append(th);
+    });
+    head.append(el('th', { textContent: 'Actions' }));
+    grid.append(el('thead', {}, [head]));
+
+    const body = el('tbody');
+    if (!rows.length) {
+      body.append(el('tr', {}, [el('td', {
+        colSpan: columns.length + 1,
+        className: 'muted',
+        textContent: 'No entries yet. Click "+ Entry" to add one.'
+      })]));
+    }
+    rows.forEach(row => {
+      const tr = el('tr');
+      columns.forEach(col => tr.append(el('td', { textContent: display(row[col.name], col.type) })));
+      tr.append(el('td', {}, [
+        el('button', { className: 'btn ghost small write', textContent: 'Edit', onclick: () => openPanel(row) }),
+        el('button', { className: 'btn danger small write', textContent: 'Delete', onclick: () => removeRow(row) })
+      ]));
+      body.append(tr);
+    });
+    grid.append(body);
+  }
+
+  // ---- Entry panel ----
+  function toLocalInput(value) {
+    const d = new Date(value);
+    return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
+  function inputFor(col, value) {
+    if (col.type === 'boolean') {
+      const select = el('select', { name: col.name, className: 'input' }, [
+        el('option', { value: '', textContent: '—' }),
+        el('option', { value: 'true', textContent: 'Yes' }),
+        el('option', { value: 'false', textContent: 'No' })
+      ]);
+      select.value = value === null || value === undefined ? '' : String(value);
+      return select;
+    }
+    const type = col.type === 'integer' || col.type === 'numeric' ? 'number'
+      : col.type === 'date' ? 'date'
+      : col.type.startsWith('timestamp') ? 'datetime-local'
+      : 'text';
+    const input = el('input', { name: col.name, type, className: 'input' });
+    if (type === 'number') input.step = col.type === 'numeric' ? 'any' : '1';
+    if (value !== null && value !== undefined) {
+      if (type === 'date') input.value = String(value).slice(0, 10);
+      else if (type === 'datetime-local') input.value = toLocalInput(value);
+      else input.value = String(value);
+    }
+    return input;
+  }
+
+  function openPanel(row) {
+    editingId = row ? row.id : null;
+    $('panel-title').textContent = row ? 'Edit entry' : 'New entry';
+    $('entry-error').textContent = '';
+    const fields = $('entry-fields');
+    fields.textContent = '';
+    columns.filter(c => !SYSTEM.includes(c.name)).forEach(col => {
+      fields.append(el('label', { className: 'field' }, [
+        el('span', { textContent: col.name }),
+        inputFor(col, row ? row[col.name] : null)
+      ]));
+    });
+    $('panel').hidden = false;
+    const first = fields.querySelector('input,select');
+    if (first) first.focus();
+  }
+
+  function closePanel() {
+    $('panel').hidden = true;
+    editingId = null;
+  }
+
+  async function saveEntry(event) {
+    event.preventDefault();
+    $('entry-error').textContent = '';
+    const values = {};
+    $('entry-fields').querySelectorAll('input,select').forEach(field => {
+      values[field.name] = field.value;
+    });
+    const base = `/api/tables/${encodeURIComponent(current)}/rows`;
+    try {
+      if (editingId) await api('PUT', `${base}/${editingId}`, { values });
+      else await api('POST', base, { values });
+      closePanel();
+      await loadRows();
+      notify('Saved.');
+    } catch (err) {
+      $('entry-error').textContent = err.message;
+    }
+  }
+
+  async function removeRow(row) {
+    if (!confirm('Delete this entry? This cannot be undone.')) return;
+    try {
+      await api('DELETE', `/api/tables/${encodeURIComponent(current)}/rows/${row.id}`);
+      if (editingId === row.id) closePanel();
+      await loadRows();
+      notify('Entry deleted.');
+    } catch (err) {
+      notify(err.message, true);
+    }
+  }
+
+  async function removeColumn(name) {
+    if (!confirm(`Delete column "${name}" and all its data? This cannot be undone.`)) return;
+    try {
+      await api('DELETE', `/api/tables/${encodeURIComponent(current)}/columns/${encodeURIComponent(name)}`);
+      await loadRows();
+      notify(`Column "${name}" deleted.`);
+    } catch (err) {
+      notify(err.message, true);
+    }
+  }
+
+  // ---- Dialogs ----
+  function openDialog(title, nodes, onOk, keepOpen) {
+    $('dlg-title').textContent = title;
+    const body = $('dlg-body');
+    body.textContent = '';
+    nodes.forEach(node => body.append(node));
+    $('dlg-error').textContent = '';
+    $('dlg-ok').onclick = async () => {
+      $('dlg-error').textContent = '';
+      try {
+        await onOk();
+        if (!keepOpen) $('dlg').close();
+      } catch (err) {
+        $('dlg-error').textContent = err.message;
+      }
+    };
+    $('dlg').showModal();
+  }
+
+  const field = (label, input) => el('label', { className: 'field' }, [el('span', { textContent: label }), input]);
+  const textInput = (placeholder, extra = {}) => el('input', Object.assign({ className: 'input', placeholder }, extra));
+  const typeSelect = () => el('select', { className: 'input' }, TYPES.map(([value, text]) => el('option', { value, textContent: text })));
+
+  $('add-col').addEventListener('click', () => {
+    const name = textInput('e.g. driver_phone');
+    const type = typeSelect();
+    openDialog('Add column', [field('Column name (lowercase)', name), field('Type', type)], async () => {
+      const columnName = name.value.trim();
+      await api('POST', `/api/tables/${encodeURIComponent(current)}/columns`, { name: columnName, type: type.value });
+      await loadRows();
+      notify(`Column "${columnName}" added.`);
+    });
+  });
+
+  $('new-table').addEventListener('click', () => {
+    const name = textInput('e.g. stock_items');
+    const cols = el('div', { className: 'cols' });
+    const addLine = () => cols.append(el('div', { className: 'col-line' }, [textInput('column name'), typeSelect()]));
+    addLine();
+    addLine();
+    const addMore = el('button', { type: 'button', className: 'btn ghost small', textContent: '+ Add another column', onclick: addLine });
+    openDialog('New table', [
+      field('Table name (lowercase)', name),
+      el('p', { className: 'muted', textContent: 'Columns (an ID and timestamps are added automatically)' }),
+      cols,
+      addMore
+    ], async () => {
+      const columnList = [...cols.querySelectorAll('.col-line')]
+        .map(line => ({ name: line.querySelector('input').value.trim(), type: line.querySelector('select').value }))
+        .filter(c => c.name);
+      const tableName = name.value.trim();
+      await api('POST', '/api/tables', { name: tableName, columns: columnList });
+      current = tableName;
+      await loadTables();
+      notify(`Table "${tableName}" created.`);
+    });
+  });
+
+  $('users-btn').addEventListener('click', () => {
+    const listBox = el('div', { className: 'users' });
+    const uName = textInput('username');
+    const uPass = textInput('password (8+ characters)', { type: 'password' });
+    const uRole = el('select', { className: 'input' }, [
+      el('option', { value: 'user', textContent: 'User' }),
+      el('option', { value: 'admin', textContent: 'Admin' })
+    ]);
+
+    const refresh = async () => {
+      const users = await api('GET', '/api/users');
+      listBox.textContent = '';
+      users.forEach(u => listBox.append(el('div', { className: 'user-line' }, [
+        el('span', { textContent: `${u.username} (${u.role})` }),
+        u.username === me.username
+          ? el('span', { className: 'muted', textContent: 'you' })
+          : el('button', {
+              className: 'btn danger small',
+              textContent: 'Remove',
+              onclick: async () => {
+                if (!confirm(`Remove ${u.username}?`)) return;
+                try {
+                  await api('DELETE', `/api/users/${encodeURIComponent(u.username)}`);
+                  await refresh();
+                } catch (err) { notify(err.message, true); }
+              }
+            })
+      ])));
+    };
+
+    openDialog('Users', [
+      listBox,
+      el('hr'),
+      field('New username', uName),
+      field('Password', uPass),
+      field('Role', uRole)
+    ], async () => {
+      await api('POST', '/api/users', { username: uName.value.trim(), password: uPass.value, role: uRole.value });
+      uName.value = '';
+      uPass.value = '';
+      await refresh();
+      notify('User added.');
+    }, true);
+
+    refresh().catch(err => notify(err.message, true));
+  });
+
+  $('dlg-cancel').addEventListener('click', () => $('dlg').close());
+  $('add-row').addEventListener('click', () => openPanel(null));
+  $('entry-cancel').addEventListener('click', closePanel);
+  $('entry-form').addEventListener('submit', saveEntry);
+  $('login-form').addEventListener('submit', login);
+  $('logout').addEventListener('click', () => signOut(false));
+
+  async function init() {
+    await checkHealth();
+    setInterval(checkHealth, 10000);
+    if (token) {
+      try {
+        me = await api('GET', '/api/me');
+        await start();
+        return;
+      } catch (_) {
+        signOut(true);
+      }
+    }
+    $('login').hidden = false;
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

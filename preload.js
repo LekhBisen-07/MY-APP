@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-// The only functions the web page can call. Nothing else from Node is exposed.
+// The only functions the page can call. Nothing else from Node is exposed.
 contextBridge.exposeInMainWorld('api', {
   getAppInfo: () => ipcRenderer.invoke('app:info'),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
