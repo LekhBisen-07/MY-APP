@@ -1,23 +1,76 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
-  <title>MyApp</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 40px; background: #f5f5f5; color: #222; }
-    h1 { margin-bottom: 4px; }
-    #version { color: #666; margin-top: 0; }
-    button { padding: 8px 16px; margin-right: 8px; font-size: 14px; cursor: pointer; }
-    #status { margin-top: 20px; font-weight: 500; }
-  </style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyApp Test</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>MyApp</h1>
-  <p id="version">v...</p>
-  <button id="check">Check for updates</button>
-  <button id="install" hidden>Restart and install</button>
-  <p id="status"></p>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="App logo" class="logo" width="44" height="44">
+      <div>
+        <div class="title-row">
+          <h1 id="app-name">MyApp</h1>
+          <span class="badge" id="test-badge" hidden>TEST BUILD</span>
+        </div>
+        <div class="subtitle" id="version">Loading...</div>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="sr-only" for="theme">Theme</label>
+      <select id="theme" class="select">
+        <option value="system">System theme</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="card">
+      <div class="card-head">
+        <h2>Software update</h2>
+        <span class="pill" id="pill" data-tone="neutral">Idle</span>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Ready.</p>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <div class="actions">
+        <button class="btn primary" id="check">Check for updates</button>
+        <button class="btn success" id="install" hidden>Restart and install</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>About this build</h2>
+      </div>
+      <dl class="info">
+        <dt>Product</dt><dd id="i-name">-</dd>
+        <dt>Version</dt><dd id="i-version">-</dd>
+        <dt>Platform</dt><dd id="i-platform">-</dd>
+        <dt>Electron</dt><dd id="i-electron">-</dd>
+        <dt>Mode</dt><dd id="i-mode">-</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Links and support</h2>
+      </div>
+      <ul class="links">
+        <li><a href="#" data-external="releases">Release notes on GitHub</a></li>
+        <li><a href="#" data-external="repo">Source repository</a></li>
+      </ul>
+      <div class="actions">
+        <button class="btn ghost" id="open-log">Open log folder</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Built with Electron · <span id="year"></span></footer>
   <script src="renderer.js"></script>
 </body>
 </html>

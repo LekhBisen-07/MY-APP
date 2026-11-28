@@ -1,35 +1,29 @@
-# MyApp - GitHub Repository (source + release pipeline)
+# MyApp Test (Electron)
 
-This repo holds the Electron app source AND the release pipeline.
-The desktop app checks this repo's GitHub Releases for updates.
+Desktop app with automatic updates from GitHub Releases
+(https://github.com/LekhBisen-07/MY-APP).
 
-## One-time setup
-1. Replace YOUR_USERNAME and YOUR_REPO in package.json (both the
-   "repository" URL and "build.publish") with your real GitHub details.
-2. Replace the appId and productName if you want.
-3. Push to GitHub:
-       git init
-       git add .
-       git commit -m "Initial commit"
-       git branch -M main
-       git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-       git push -u origin main
-4. In the repo: Settings > Actions > General > Workflow permissions
-   set to "Read and write permissions".
+## Where to change things
+- **Colours:** `styles.css`, the `:root` block at the top.
+- **Logo in the header:** `assets/logo.svg` (replace with your own SVG or PNG and update the `src` in `index.html`).
+- **Installer and taskbar icon:** `build/icon.ico` (Windows, 256x256 included sizes).
+- **Header name, test badge, and GitHub links:** `BRAND` block at the top of `renderer.js`.
+- **App name in the installer:** `build.productName` in `package.json`.
 
-## Releasing an update
-1. Bump "version" in package.json (e.g. 1.0.1).
-2. Commit and push, then:
-       git tag v1.0.1
-       git push origin v1.0.1
-3. Wait for the Release workflow in the Actions tab (about 5-10 min).
-4. Go to Releases, open the new draft, click "Publish release".
+## Run and test
+    npm install
+    npm start          (development mode: update checks are disabled)
+    npm run check      (syntax check of the three JavaScript files)
+    npm run dist       (builds the Windows installer into dist/)
 
-Installed apps detect the new version on next launch (or via the
-"Check for updates" button) and download it automatically.
+To test updates, install the built app, then publish a newer version (see below) and use "Check for updates".
 
-## Notes
-- The workflow builds Windows (.exe). To add Mac or Linux, add more
-  jobs with runs-on: macos-latest / ubuntu-latest and --mac / --linux.
-- Unsigned Windows builds trigger a SmartScreen warning. Code signing
-  certificates remove it.
+## Publish a new version
+1. Change `version` in package.json and add notes to CHANGELOG.md.
+2. Commit, then tag and push (the tag must match the version):
+       git tag v1.1.0
+       git push origin v1.1.0
+3. The Release workflow builds the installer and uploads it to a draft release.
+4. On GitHub, open the draft under Releases and click "Publish release".
+
+Installed copies find the update on next launch or via "Check for updates".
