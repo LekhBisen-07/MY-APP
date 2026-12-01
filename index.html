@@ -95,9 +95,13 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mu
 .split .glass h3{font-size:28px}
 
 /* ---------- loading bay scene ---------- */
-.scene{margin-bottom:20px;padding:22px}
-.road{border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0d1520,#070b11);border:1px solid var(--line)}
-.road svg{display:block;width:100%;height:auto}
+#v-home{padding-bottom:210px}
+.scene{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:0 max(16px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;pointer-events:none;display:block;transform:none;max-width:none}
+.scene::before,.scene::after{display:none}
+.scene .row{justify-content:flex-end;pointer-events:auto;margin:0 auto 4px;max-width:1180px}
+.road{pointer-events:none;display:flex;justify-content:center}
+.road svg{display:block;height:150px;width:auto;max-width:100%;pointer-events:none}
+.truckg{pointer-events:auto}
 .wh{transform-box:fill-box;transform-origin:center}
 .arm{transform-box:view-box;transform-origin:80px 102px;animation:dig 3.6s ease-in-out infinite}
 .scene.fast .arm{animation-duration:1.3s}
@@ -219,19 +223,15 @@ td.veh{font-family:var(--display);font-weight:700}
       <p class="sub">Read the numbers at a glance on the dashboard, or open the database to manage every vehicle record.</p>
     </div>
     <div class="glass scene" id="scene">
-      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px">
-        <div><span class="kicker">Live yard</span><h3 style="font-size:20px;margin-top:6px">Coal loading bay</h3></div>
-        <div class="row">
-          <button class="btn sm warn" id="btnLoad" type="button">Load coal</button>
-          <button class="btn sm primary" id="btnDispatch" type="button">Dispatch truck</button>
-        </div>
+      <div class="row">
+        <button class="btn sm warn" id="btnLoad" type="button">Load coal</button>
+        <button class="btn sm primary" id="btnDispatch" type="button">Dispatch truck</button>
       </div>
       <div class="road">
         <svg viewBox="0 0 640 200" role="img" aria-label="A JCB loads coal into a truck">
           <defs>
             <linearGradient id="gCoal" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a3644"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>
           </defs>
-          <rect x="0" y="146" width="640" height="54" fill="#0a0f16"/>
           <path d="M0 146H640" stroke="#1c2836" stroke-width="2"/>
           <path d="M0 176H640" stroke="#1c2836" stroke-width="1" stroke-dasharray="14 12"/>
           <g class="jcb">
@@ -267,7 +267,6 @@ td.veh{font-family:var(--display);font-weight:700}
           </g>
         </svg>
       </div>
-      <p class="muted" style="font-size:12px;margin:12px 0 0">Load coal to speed up the bay. Dispatch sends the truck out. Click the truck to open the dashboard.</p>
     </div>
     <div class="split">
       <a class="glass spot" href="#dashboard">
