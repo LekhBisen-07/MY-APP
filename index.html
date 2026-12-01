@@ -94,6 +94,28 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mu
 .split .glass{min-height:240px}
 .split .glass h3{font-size:28px}
 
+/* ---------- loading bay scene ---------- */
+.scene{margin-bottom:20px;padding:22px}
+.road{border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0d1520,#070b11);border:1px solid var(--line)}
+.road svg{display:block;width:100%;height:auto}
+.wh{transform-box:fill-box;transform-origin:center}
+.arm{transform-box:view-box;transform-origin:80px 102px;animation:dig 3.6s ease-in-out infinite}
+.scene.fast .arm{animation-duration:1.3s}
+@keyframes dig{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}}
+.cp{opacity:0;animation:fall 1.8s ease-in infinite}
+.scene.fast .cp{animation-duration:.8s}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate(184px,24px);opacity:0}}
+.truckg{cursor:pointer;outline:none}
+.truckg:hover .wh{animation-play-state:paused}
+.truckg:focus-visible{filter:drop-shadow(0 0 6px rgba(45,226,196,.7))}
+.truckg.go{animation:drive 4s cubic-bezier(.45,0,.7,.4) forwards}
+@keyframes drive{0%{transform:translateX(0)}100%{transform:translateX(420px)}}
+.truckg.arrive{animation:arrive .7s ease both}
+@keyframes arrive{from{opacity:0;transform:translateX(-140px)}to{opacity:1;transform:translateX(0)}}
+.truckg.go .wh{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.jcb .wh{animation:none}
+
 /* ---------- stat tiles ---------- */
 .tile{padding:20px}
 .tile .n{font-family:var(--display);font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
@@ -195,6 +217,57 @@ td.veh{font-family:var(--display);font-weight:700}
       <div class="corp">PRTPL · PRITHVI REALCON &amp; TRANSPORT LIMITED</div>
       <h1>Fleet Control Room</h1>
       <p class="sub">Read the numbers at a glance on the dashboard, or open the database to manage every vehicle record.</p>
+    </div>
+    <div class="glass scene" id="scene">
+      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px">
+        <div><span class="kicker">Live yard</span><h3 style="font-size:20px;margin-top:6px">Coal loading bay</h3></div>
+        <div class="row">
+          <button class="btn sm warn" id="btnLoad" type="button">Load coal</button>
+          <button class="btn sm primary" id="btnDispatch" type="button">Dispatch truck</button>
+        </div>
+      </div>
+      <div class="road">
+        <svg viewBox="0 0 640 200" role="img" aria-label="A JCB loads coal into a truck">
+          <defs>
+            <linearGradient id="gCoal" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a3644"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>
+          </defs>
+          <rect x="0" y="146" width="640" height="54" fill="#0a0f16"/>
+          <path d="M0 146H640" stroke="#1c2836" stroke-width="2"/>
+          <path d="M0 176H640" stroke="#1c2836" stroke-width="1" stroke-dasharray="14 12"/>
+          <g class="jcb">
+            <rect x="20" y="96" width="78" height="38" rx="5" fill="#ffb547"/>
+            <rect x="22" y="66" width="30" height="34" rx="4" fill="#1b2633" stroke="#ffb547" stroke-width="2"/>
+            <rect x="26" y="72" width="22" height="12" rx="2" fill="#7fe9d9" opacity=".35"/>
+            <circle class="wh" cx="40" cy="146" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
+            <circle class="wh" cx="84" cy="146" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
+            <g class="arm">
+              <path d="M80 102 L172 70" stroke="#ffb547" stroke-width="9" stroke-linecap="round"/>
+              <g>
+                <path d="M164 56 L192 56 L186 82 L168 82 Z" fill="#ffb547"/>
+                <ellipse cx="178" cy="62" rx="12" ry="4" fill="#0b0f14"/>
+              </g>
+            </g>
+          </g>
+          <g class="cp-wrap">
+            <circle class="cp" cx="176" cy="68" r="4" fill="#3b4a5c" style="animation-delay:0s"/>
+            <circle class="cp" cx="180" cy="70" r="3.5" fill="#2e3b4b" style="animation-delay:.3s"/>
+            <circle class="cp" cx="174" cy="72" r="3" fill="#44566b" style="animation-delay:.6s"/>
+            <circle class="cp" cx="182" cy="66" r="3" fill="#3b4a5c" style="animation-delay:.9s"/>
+            <circle class="cp" cx="178" cy="74" r="2.5" fill="#2e3b4b" style="animation-delay:1.2s"/>
+            <circle class="cp" cx="175" cy="64" r="2.5" fill="#44566b" style="animation-delay:1.5s"/>
+          </g>
+          <g class="truckg" id="truckg" tabindex="0" role="button" aria-label="Truck. Open dashboard">
+            <rect x="302" y="84" width="128" height="46" rx="4" fill="#15202c" stroke="#2de2c4" stroke-width="2"/>
+            <path d="M306 96 Q360 82 426 96 L426 100 L306 100 Z" fill="url(#gCoal)"/>
+            <path d="M432 130 L432 66 Q432 58 440 58 L466 66 L480 98 L480 130 Z" fill="#17303a" stroke="#2de2c4" stroke-width="2"/>
+            <path d="M440 68 L462 74 L472 96 L440 96 Z" fill="#7fe9d9" opacity=".4"/>
+            <rect x="298" y="130" width="186" height="8" rx="2" fill="#1b2633"/>
+            <circle class="wh" cx="330" cy="134" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
+            <circle class="wh" cx="452" cy="134" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
+          </g>
+        </svg>
+      </div>
+      <p class="muted" style="font-size:12px;margin:12px 0 0">Load coal to speed up the bay. Dispatch sends the truck out. Click the truck to open the dashboard.</p>
     </div>
     <div class="split">
       <a class="glass spot" href="#dashboard">
@@ -762,6 +835,38 @@ function route(){
   window.scrollTo({top:0,behavior:'auto'});
 }
 window.addEventListener('hashchange',route);
+
+/* ---------- loading bay behaviour ---------- */
+(function bay(){
+  const scene=$('#scene'),truck=$('#truckg'),load=$('#btnLoad'),dispatch=$('#btnDispatch');
+  if(!scene||!truck)return;
+  let loadTimer;
+  load.addEventListener('click',()=>{
+    scene.classList.add('fast');
+    clearTimeout(loadTimer);
+    loadTimer=setTimeout(()=>scene.classList.remove('fast'),3200);
+  });
+  function sendTruck(){
+    if(scene.dataset.busy)return;
+    scene.dataset.busy='1';
+    dispatch.disabled=true;dispatch.textContent='Dispatching…';
+    truck.classList.remove('arrive');
+    void truck.getBBox();
+    truck.classList.add('go');
+    setTimeout(()=>{
+      truck.classList.remove('go');
+      truck.classList.add('arrive');
+      setTimeout(()=>{
+        truck.classList.remove('arrive');
+        delete scene.dataset.busy;
+        dispatch.disabled=false;dispatch.textContent='Dispatch truck';
+      },720);
+    },4000);
+  }
+  dispatch.addEventListener('click',sendTruck);
+  truck.addEventListener('click',()=>{location.hash='#dashboard';});
+  truck.addEventListener('keydown',e=>{if(e.key==='Enter'){location.hash='#dashboard';}});
+})();
 
 /* ---------- advanced hover: spotlight + 3D tilt on glass cards ---------- */
 (function interact(){
