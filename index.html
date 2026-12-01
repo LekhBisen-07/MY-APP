@@ -108,16 +108,21 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mu
 @keyframes dig{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}}
 .cp{opacity:0;animation:fall 1.8s ease-in infinite}
 .scene.fast .cp{animation-duration:.8s}
-@keyframes fall{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate(184px,24px);opacity:0}}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate(64px,14px);opacity:0}}
 .truckg{cursor:pointer;outline:none}
 .truckg:hover .wh{animation-play-state:paused}
 .truckg:focus-visible{filter:drop-shadow(0 0 6px rgba(45,226,196,.7))}
-.truckg.go{animation:drive 4s cubic-bezier(.45,0,.7,.4) forwards}
-@keyframes drive{0%{transform:translateX(0)}100%{transform:translateX(420px)}}
-.truckg.arrive{animation:arrive .7s ease both}
-@keyframes arrive{from{opacity:0;transform:translateX(-140px)}to{opacity:1;transform:translateX(0)}}
-.truckg.go .wh{animation:spin .5s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+.boom{transform-box:view-box;transform-origin:196px 100px;animation:boom 4.2s ease-in-out infinite}
+.stick{transform-box:view-box;transform-origin:242px 62px;animation:stick 4.2s ease-in-out infinite}
+.bucket{transform-box:view-box;transform-origin:266px 84px;animation:bucket 4.2s ease-in-out infinite}
+@keyframes boom{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+@keyframes stick{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}}
+@keyframes bucket{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(6deg)}}
+.cp-wrap{transform:translate(90px,0)}
+.truckg{animation:haul 12s ease-in-out infinite}
+.truckg .wh{animation:wspin 12s linear infinite}
+@keyframes haul{0%,50%{transform:translateX(0);opacity:1}70%{transform:translateX(420px);opacity:1}70.5%{transform:translateX(420px);opacity:0}71%{transform:translateX(-140px);opacity:0}84%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
+@keyframes wspin{0%,50%{transform:rotate(0)}70%{transform:rotate(1080deg)}100%{transform:rotate(1080deg)}}
 .jcb .wh{animation:none}
 
 /* ---------- stat tiles ---------- */
@@ -223,10 +228,6 @@ td.veh{font-family:var(--display);font-weight:700}
       <p class="sub">Read the numbers at a glance on the dashboard, or open the database to manage every vehicle record.</p>
     </div>
     <div class="glass scene" id="scene">
-      <div class="row">
-        <button class="btn sm warn" id="btnLoad" type="button">Load coal</button>
-        <button class="btn sm primary" id="btnDispatch" type="button">Dispatch truck</button>
-      </div>
       <div class="road">
         <svg viewBox="0 0 640 200" role="img" aria-label="A JCB loads coal into a truck">
           <defs>
@@ -235,18 +236,32 @@ td.veh{font-family:var(--display);font-weight:700}
           <path d="M0 146H640" stroke="#1c2836" stroke-width="2"/>
           <path d="M0 176H640" stroke="#1c2836" stroke-width="1" stroke-dasharray="14 12"/>
           <g class="jcb">
-            <rect x="20" y="96" width="78" height="38" rx="5" fill="#ffb547"/>
-            <rect x="22" y="66" width="30" height="34" rx="4" fill="#1b2633" stroke="#ffb547" stroke-width="2"/>
-            <rect x="26" y="72" width="22" height="12" rx="2" fill="#7fe9d9" opacity=".35"/>
-            <circle class="wh" cx="40" cy="146" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
-            <circle class="wh" cx="84" cy="146" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
-            <g class="arm">
-              <path d="M80 102 L172 70" stroke="#ffb547" stroke-width="9" stroke-linecap="round"/>
-              <g>
-                <path d="M164 56 L192 56 L186 82 L168 82 Z" fill="#ffb547"/>
-                <ellipse cx="178" cy="62" rx="12" ry="4" fill="#0b0f14"/>
+            <rect x="104" y="96" width="16" height="28" rx="3" fill="#e09a2e"/>
+            <rect x="116" y="102" width="96" height="24" rx="4" fill="#ffb547"/>
+            <rect x="120" y="120" width="88" height="4" rx="2" fill="#e09a2e"/>
+            <path d="M136 102 L140 66 Q142 60 150 60 L182 60 Q186 60 186 66 L186 102 Z" fill="#1b2633" stroke="#ffb547" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M144 70 L178 70 L180 92 L142 92 Z" fill="#7fe9d9" opacity=".35"/>
+            <rect x="138" y="56" width="52" height="5" rx="2" fill="#ffb547"/>
+            <rect x="140" y="40" width="4" height="22" fill="#3b4a5c"/>
+            <rect x="138" y="38" width="8" height="3" rx="1" fill="#7b8ea2"/>
+            <circle cx="208" cy="110" r="3" fill="#fff6d6"/>
+            <g class="boom">
+              <path d="M196 100 L242 62" stroke="#ffb547" stroke-width="10" stroke-linecap="round"/>
+              <g class="stick">
+                <path d="M242 62 L266 84" stroke="#ffb547" stroke-width="8" stroke-linecap="round"/>
+                <g class="bucket">
+                  <path d="M256 78 L282 78 L278 102 L260 102 Z" fill="#ffb547" stroke="#e09a2e" stroke-width="1.5" stroke-linejoin="round"/>
+                  <rect x="258" y="101" width="4" height="6" rx="1" fill="#e09a2e"/>
+                  <rect x="265" y="101" width="4" height="6" rx="1" fill="#e09a2e"/>
+                  <rect x="272" y="101" width="4" height="6" rx="1" fill="#e09a2e"/>
+                  <ellipse cx="269" cy="79" rx="11" ry="3" fill="#0b0f14"/>
+                </g>
               </g>
             </g>
+            <circle class="wh" cx="128" cy="134" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
+            <circle class="wh" cx="192" cy="134" r="12" fill="#0a0d12" stroke="#7b8ea2" stroke-width="3" stroke-dasharray="6 6"/>
+            <circle cx="128" cy="134" r="3" fill="#7b8ea2"/>
+            <circle cx="192" cy="134" r="3" fill="#7b8ea2"/>
           </g>
           <g class="cp-wrap">
             <circle class="cp" cx="176" cy="68" r="4" fill="#3b4a5c" style="animation-delay:0s"/>
@@ -837,32 +852,8 @@ window.addEventListener('hashchange',route);
 
 /* ---------- loading bay behaviour ---------- */
 (function bay(){
-  const scene=$('#scene'),truck=$('#truckg'),load=$('#btnLoad'),dispatch=$('#btnDispatch');
-  if(!scene||!truck)return;
-  let loadTimer;
-  load.addEventListener('click',()=>{
-    scene.classList.add('fast');
-    clearTimeout(loadTimer);
-    loadTimer=setTimeout(()=>scene.classList.remove('fast'),3200);
-  });
-  function sendTruck(){
-    if(scene.dataset.busy)return;
-    scene.dataset.busy='1';
-    dispatch.disabled=true;dispatch.textContent='Dispatching…';
-    truck.classList.remove('arrive');
-    void truck.getBBox();
-    truck.classList.add('go');
-    setTimeout(()=>{
-      truck.classList.remove('go');
-      truck.classList.add('arrive');
-      setTimeout(()=>{
-        truck.classList.remove('arrive');
-        delete scene.dataset.busy;
-        dispatch.disabled=false;dispatch.textContent='Dispatch truck';
-      },720);
-    },4000);
-  }
-  dispatch.addEventListener('click',sendTruck);
+  const truck=$('#truckg');
+  if(!truck)return;
   truck.addEventListener('click',()=>{location.hash='#dashboard';});
   truck.addEventListener('keydown',e=>{if(e.key==='Enter'){location.hash='#dashboard';}});
 })();
