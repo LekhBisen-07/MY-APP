@@ -286,51 +286,9 @@ td.veh { font-family: 'Orbitron', sans-serif; font-weight: 700; color: #fff; let
 #toast.on { transform: translate(-50%, 0); }
 .mode { font-size: .68rem; letter-spacing: 1px; color: var(--orange); }
 
-/* loading bay: JCB and truck pinned to the bottom, no box */
-.bay {
-  position: fixed; left: 0; right: 0; bottom: 0;
-  z-index: 15;
-  pointer-events: none;
-  display: flex; justify-content: center;
-}
-.bay svg { display: block; width: min(640px, 100vw); height: auto; max-width: 100%; overflow: visible; }
-.bay .wh { transform-box: fill-box; transform-origin: center; }
-.bay .jcb .wh { animation: none; }
-.truckg { pointer-events: auto; cursor: pointer; outline: none; }
-.truckg:focus-visible { filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .8)); }
-
-.boom { transform-box: view-box; transform-origin: 196px 100px; animation: boom calc(4.2s * var(--t)) ease-in-out infinite; }
-.stick { transform-box: view-box; transform-origin: 242px 62px; animation: stick calc(4.2s * var(--t)) ease-in-out infinite; }
-.bucket { transform-box: view-box; transform-origin: 266px 84px; animation: bucket calc(4.2s * var(--t)) ease-in-out infinite; }
-@keyframes boom { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
-@keyframes stick { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } }
-@keyframes bucket { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(6deg); } }
-
-.cp-wrap { transform: translate(90px, 0); }
-.cp { opacity: 0; animation: fall calc(1.8s * var(--t)) ease-in infinite; }
-@keyframes fall {
-  0% { transform: translate(0, 0); opacity: 0; }
-  15% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translate(64px, 14px); opacity: 0; }
-}
-
-.truckg { animation: haul calc(12s * var(--t)) ease-in-out infinite; }
-.truckg .wh { animation: wspin calc(12s * var(--t)) linear infinite; }
-@keyframes haul {
-  0%, 50% { transform: translateX(0); opacity: 1; }
-  70% { transform: translateX(420px); opacity: 1; }
-  70.5% { transform: translateX(420px); opacity: 0; }
-  71% { transform: translateX(-140px); opacity: 0; }
-  84% { transform: translateX(0); opacity: 1; }
-  100% { transform: translateX(0); opacity: 1; }
-}
-@keyframes wspin { 0%, 50% { transform: rotate(0); } 70% { transform: rotate(1080deg); } 100% { transform: rotate(1080deg); } }
-
 @media (max-width: 768px) {
   .page { padding-top: 175px; padding-bottom: 230px; }
   .page-header h2 { letter-spacing: 3px; }
   .head-row { align-items: flex-start; }
-  .bay svg { width: 110vw; }
   .stat .n { font-size: 2rem; }
 }

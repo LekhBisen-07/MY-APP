@@ -512,13 +512,6 @@
     if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
   });
 
-  // the loading bay: click the truck to open Vehicles
-  const truck = document.getElementById('truckg');
-  if (truck) {
-    truck.addEventListener('click', () => openPage('vehicles'));
-    truck.addEventListener('keydown', e => { if (e.key === 'Enter') openPage('vehicles'); });
-  }
-
   renderAll();
   openPage('dashboard');
 })();
