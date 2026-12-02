@@ -1,0 +1,14 @@
+{
+  "name": "myapp-server",
+  "version": "2.3.0",
+  "private": true,
+  "description": "MyApp data server: login, PostgreSQL access, and dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "pg": "^8.13.0"
+  }
+}
