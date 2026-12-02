@@ -1,6 +1,6 @@
-# PRTPL Vehicle Database · v1.0.0
+# Prithvi Realcon Vehicle Database · v1.0.0
 
-Single-file web app for PRTPL (Prithvi Realcon & Transport Limited): vehicle records with driver and incharge, custom columns, Excel upload keyed on Vehicle No, modify and delete, reports and an activity log.
+Single-file web app for Prithvi Realcon: vehicle records with driver and incharge, custom columns, Excel upload keyed on Vehicle No, modify and delete, reports and an activity log.
 
 ## Run
 Open `index.html` in a modern browser. No build step. The Excel importer loads SheetJS (xlsx 0.18.5) from cdnjs, so an internet connection is needed for uploads.

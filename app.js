@@ -1,5 +1,5 @@
 /* =====================================================
-   PRTPL VEHICLE DATABASE — app logic (v1.0.0)
+   PRITHVI REALCON VEHICLE DATABASE — app logic (v1.0.0)
    Loads after script.js. Theme, intro, cursor, nav and settings
    come from script.js; this file adds the vehicle data and pages.
    ===================================================== */
